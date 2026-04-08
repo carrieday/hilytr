@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hilytr — Creative Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display&family=Bebas+Neue&family=Playfair+Display:wght@700;900&family=Syne:wght@700;800&family=Space+Mono:wght@400;700&family=Oswald:wght@500;700&family=Righteous&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#0D2240;--navy-mid:#163358;--crimson:#C0202A;
+  --surface:#F0EEE9;--card:#FFFFFF;--border:rgba(13,34,64,0.09);
+  --muted:#7A7F8C;--text:#0D2240;--text-soft:#4A5568;
+  --gold:#F5A800;--green:#10B981;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);min-height:100vh;}
+
+/* ─── APP SHELL ─────────────────────────────── */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+.top-nav{background:var(--navy);display:flex;align-items:center;padding:0 20px;height:52px;flex-shrink:0;gap:12px;}
+.nav-logo{font-size:17px;font-weight:800;color:white;letter-spacing:-0.02em;}
+.nav-logo span{color:var(--crimson);}
+.nav-sep{width:1px;height:20px;background:rgba(255,255,255,0.12);}
+.nav-screen{font-size:13px;font-weight:600;color:rgba(255,255,255,0.55);}
+.nav-actions{margin-left:auto;display:flex;gap:8px;}
+.nav-btn{padding:7px 16px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;}
+.nav-btn-ghost{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.75);}
+.nav-btn-primary{background:var(--crimson);color:white;}
+
+/* Mode switcher */
+.mode-bar{background:var(--navy-mid);display:flex;padding:0 20px;gap:0;flex-shrink:0;}
+.mode-tab{padding:10px 20px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.45);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;}
+.mode-tab.active{color:white;border-bottom-color:var(--crimson);}
+
+.main{display:flex;flex:1;overflow:hidden;}
+
+/* ─── LEFT PANEL ─────────────────────────────── */
+.left-panel{width:252px;flex-shrink:0;background:var(--card);border-right:0.5px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.panel-tabs{display:flex;border-bottom:0.5px solid var(--border);flex-shrink:0;}
+.panel-tab{flex:1;text-align:center;padding:11px 4px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;}
+.panel-tab.active{color:var(--crimson);border-bottom-color:var(--crimson);}
+.panel-scroll{overflow-y:auto;flex:1;padding:14px;scrollbar-width:thin;}
+.psl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:14px;}
+.psl:first-child{margin-top:0;}
+
+/* template grid */
+.tmpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;}
+.tmpl-th{border-radius:10px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:border-color .15s,transform .1s;position:relative;aspect-ratio:9/5;}
+.tmpl-th:hover{transform:scale(1.02);}
+.tmpl-th.active{border-color:var(--crimson);}
+.tmpl-prev{width:100%;height:100%;display:flex;align-items:flex-end;padding:7px;font-size:9px;font-weight:700;color:white;}
+.pro-badge{position:absolute;top:5px;right:5px;background:var(--crimson);color:white;font-size:8px;font-weight:800;padding:2px 5px;border-radius:4px;}
+.tmpl-name{font-size:11px;font-weight:600;color:var(--text-soft);text-align:center;margin-top:3px;margin-bottom:6px;}
+
+/* colours */
+.color-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.cswatch{width:27px;height:27px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .1s,border-color .1s;flex-shrink:0;}
+.cswatch:hover{transform:scale(1.15);}
+.cswatch.active{border-color:var(--text);}
+.cswatch.active::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;}
+.cswatch{position:relative;}
+.grad-row{display:flex;gap:6px;flex-wrap:wrap;}
+.gswatch{width:44px;height:27px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:transform .1s;}
+.gswatch:hover{transform:scale(1.08);}
+.gswatch.active{border-color:var(--navy);}
+
+/* font picker */
+.font-opt{padding:9px 12px;border-radius:8px;border:1px solid var(--border);margin-bottom:6px;cursor:pointer;transition:border-color .15s,background .1s;display:flex;align-items:center;justify-content:space-between;}
+.font-opt:hover{background:var(--surface);}
+.font-opt.active{border-color:var(--crimson);background:rgba(192,32,42,0.04);}
+.font-sample{font-size:18px;color:var(--text);line-height:1;}
+.font-meta{text-align:right;}
+.font-nm{font-size:11px;font-weight:600;color:var(--text-soft);}
+.font-vb{font-size:10px;color:var(--muted);}
+
+/* sliders / inputs */
+.size-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.size-lbl{font-size:12px;color:var(--muted);width:56px;flex-shrink:0;}
+.size-slider{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:var(--border);outline:none;}
+.size-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--crimson);cursor:pointer;}
+.size-val{font-size:12px;font-weight:600;color:var(--text);width:28px;text-align:right;}
+.txt-input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--surface);margin-bottom:8px;outline:none;}
+.txt-input:focus{border-color:var(--crimson);background:white;}
+
+/* stickers */
+.sticker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.sticker-cell{aspect-ratio:1;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;transition:transform .1s,background .1s;}
+.sticker-cell:hover{transform:scale(1.12);background:white;}
+.sticker-cell.active{background:rgba(192,32,42,0.08);border-color:var(--crimson);}
+
+/* stats controls */
+.stat-ctrl-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border);}
+.stat-ctrl-row:last-child{border-bottom:none;}
+.stat-ctrl-lbl{font-size:12px;font-weight:500;color:var(--text);}
+.stat-ctrl-val{display:flex;align-items:center;gap:6px;}
+.stat-ctrl-val input{width:60px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:'DM Sans',sans-serif;text-align:center;outline:none;}
+.stat-ctrl-val input:focus{border-color:var(--crimson);}
+.toggle-sw{position:relative;width:32px;height:18px;cursor:pointer;}
+.toggle-sw input{opacity:0;width:0;height:0;}
+.toggle-sw .slider{position:absolute;inset:0;background:var(--border);border-radius:9px;transition:.2s;}
+.toggle-sw input:checked + .slider{background:var(--crimson);}
+.toggle-sw .slider::before{content:'';position:absolute;height:14px;width:14px;left:2px;bottom:2px;background:white;border-radius:50%;transition:.2s;}
+.toggle-sw input:checked + .slider::before{transform:translateX(14px);}
+
+/* reel type picker */
+.reel-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.reel-type-card{border-radius:10px;border:2px solid var(--border);padding:12px 10px;cursor:pointer;transition:border-color .15s,background .1s;text-align:center;}
+.reel-type-card:hover{background:var(--surface);}
+.reel-type-card.active{border-color:var(--crimson);background:rgba(192,32,42,0.04);}
+.rt-icon{font-size:22px;margin-bottom:5px;}
+.rt-name{font-size:12px;font-weight:700;color:var(--text);}
+.rt-desc{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4;}
+
+/* ─── CENTER ─────────────────────────────── */
+.center{flex:1;display:flex;align-items:center;justify-content:center;background:#E5E3DE;position:relative;overflow:hidden;}
+.center::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(13,34,64,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(13,34,64,0.04) 1px,transparent 1px);background-size:24px 24px;}
+
+.preview-phone{width:280px;background:#111;border-radius:36px;padding:12px 10px;box-shadow:0 40px 100px rgba(0,0,0,0.35),0 2px 8px rgba(0,0,0,0.2);position:relative;z-index:1;transition:transform .3s;}
+.preview-phone::before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);width:70px;height:5px;background:#222;border-radius:3px;}
+.preview-screen{border-radius:26px;overflow:hidden;position:relative;aspect-ratio:9/16;background:#000;}
+
+/* COVER FRAME */
+#cover-frame{width:100%;height:100%;position:relative;display:flex;flex-direction:column;overflow:hidden;transition:all .3s;}
+.cover-bg{position:absolute;inset:0;transition:all .4s;}
+.cover-photo-circle{position:absolute;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;}
+.cover-name{position:absolute;color:white;font-weight:800;line-height:1.05;text-shadow:0 2px 12px rgba(0,0,0,0.3);transition:all .3s;}
+.cover-team{position:absolute;color:rgba(255,255,255,0.8);font-weight:600;}
+.cover-pos-badge{position:absolute;background:rgba(255,255,255,0.2);backdrop-filter:blur(6px);border:0.5px solid rgba(255,255,255,0.3);border-radius:20px;color:white;font-weight:700;letter-spacing:.04em;padding:4px 12px;}
+.cover-num-badge,.cover-ht-badge{position:absolute;background:rgba(255,255,255,0.15);backdrop-filter:blur(4px);border:0.5px solid rgba(255,255,255,0.25);border-radius:8px;color:white;font-weight:700;}
+.cover-tourney{position:absolute;color:rgba(255,255,255,0.75);display:flex;align-items:center;gap:4px;}
+.cover-hilytr{position:absolute;bottom:10px;right:12px;font-size:9px;font-weight:800;color:rgba(255,255,255,0.5);letter-spacing:.08em;}
+.cover-hilytr span{color:rgba(192,32,42,0.8);}
+.deco-circle{position:absolute;border-radius:50%;pointer-events:none;}
+#cover-sticker{position:absolute;display:none;pointer-events:none;}
+
+/* STATS CARD overlay on phone */
+#stats-overlay{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;}
+#stats-overlay.show{display:flex;}
+
+/* REEL TYPE overlays */
+#reel-overlay{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;}
+#reel-overlay.show{display:flex;}
+
+/* Zoom */
+.zoom-controls{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:white;border-radius:20px;padding:6px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 16px rgba(0,0,0,0.12);border:0.5px solid var(--border);z-index:10;}
+.zoom-btn{width:24px;height:24px;border-radius:50%;border:0.5px solid var(--border);background:var(--surface);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text);}
+.zoom-val{font-size:12px;font-weight:600;color:var(--text);min-width:36px;text-align:center;}
+
+/* ─── RIGHT PANEL ─────────────────────────────── */
+.right-panel{width:210px;flex-shrink:0;background:var(--card);border-left:0.5px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.rp-header{padding:12px 14px 10px;border-bottom:0.5px solid var(--border);font-size:12px;font-weight:700;color:var(--text);flex-shrink:0;}
+.rp-scroll{overflow-y:auto;flex:1;padding:12px 14px;}
+.layer-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;cursor:pointer;margin-bottom:3px;transition:background .1s;}
+.layer-row:hover{background:var(--surface);}
+.layer-row.active{background:rgba(192,32,42,0.07);}
+.layer-icon{width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.layer-name{font-size:12px;font-weight:500;color:var(--text);flex:1;}
+.layer-vis{font-size:12px;color:var(--muted);}
+.prop-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--border);}
+.prop-row:last-child{border-bottom:none;}
+.prop-lbl{font-size:11px;color:var(--muted);}
+.prop-val{font-size:12px;font-weight:600;color:var(--text);}
+
+/* ─── BOTTOM BAR ─────────────────────────────── */
+.bottom-bar{height:46px;background:var(--card);border-top:0.5px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:20px;flex-shrink:0;}
+.bc{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+.bc span{font-weight:600;color:var(--text);}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#10B981;}
+
+/* ─── STATS CARD DESIGNS ─────────────────────────────── */
+.sc-wrap{position:absolute;inset:0;display:flex;flex-direction:column;}
+
+/* Style A — Dark overlay card */
+.sc-a-bg{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,rgba(13,34,64,0.95) 55%,#0D2240 100%);}
+.sc-a-top{position:absolute;top:0;left:0;right:0;height:55%;background:linear-gradient(135deg,#6B47DC,#C0202A);}
+.sc-a-photo{position:absolute;top:10%;left:50%;transform:translateX(-50%);width:80px;height:80px;border-radius:50%;border:3px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:white;}
+.sc-a-name{position:absolute;font-size:22px;font-weight:800;color:white;text-align:center;left:0;right:0;bottom:42%;}
+.sc-a-pos{position:absolute;left:50%;transform:translateX(-50%);bottom:37%;background:var(--crimson);color:white;font-size:10px;font-weight:800;padding:3px 12px;border-radius:20px;white-space:nowrap;}
+.sc-a-grid{position:absolute;bottom:12%;left:10%;right:10%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.sc-a-stat{background:rgba(255,255,255,0.08);border:0.5px solid rgba(255,255,255,0.15);border-radius:8px;padding:8px 4px;text-align:center;}
+.sc-a-stat-val{font-size:18px;font-weight:800;color:white;line-height:1;}
+.sc-a-stat-lbl{font-size:9px;color:rgba(255,255,255,0.5);margin-top:2px;text-transform:uppercase;letter-spacing:.04em;}
+.sc-a-footer{position:absolute;bottom:4%;left:0;right:0;text-align:center;font-size:9px;color:rgba(255,255,255,0.35);font-weight:700;letter-spacing:.1em;}
+
+/* Style B — Clean minimal card */
+.sc-b-bg{position:absolute;inset:0;background:#F5F5F0;}
+.sc-b-header{position:absolute;top:0;left:0;right:0;height:38%;background:linear-gradient(145deg,#0D2240,#163358);}
+.sc-b-photo{position:absolute;top:24%;left:16px;width:72px;height:72px;border-radius:50%;border:3px solid white;background:linear-gradient(135deg,#6B47DC,#C0202A);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:white;}
+.sc-b-name-wrap{position:absolute;top:42%;left:16px;right:16px;}
+.sc-b-name{font-size:20px;font-weight:800;color:#0D2240;line-height:1.1;}
+.sc-b-sub{font-size:11px;color:#7A7F8C;margin-top:2px;}
+.sc-b-divider{position:absolute;top:54%;left:16px;right:16px;height:0.5px;background:rgba(13,34,64,0.1);}
+.sc-b-stats{position:absolute;top:57%;left:16px;right:16px;}
+.sc-b-stat-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid rgba(13,34,64,0.07);}
+.sc-b-stat-row:last-child{border-bottom:none;}
+.sc-b-stat-lbl{font-size:11px;color:#7A7F8C;}
+.sc-b-stat-val{font-size:13px;font-weight:700;color:#0D2240;}
+.sc-b-bar{flex:1;height:4px;background:rgba(13,34,64,0.08);border-radius:2px;margin:0 10px;overflow:hidden;}
+.sc-b-bar-fill{height:100%;background:var(--crimson);border-radius:2px;}
+.sc-b-footer{position:absolute;bottom:8%;left:0;right:0;text-align:center;font-size:9px;font-weight:800;color:var(--crimson);letter-spacing:.12em;}
+
+/* Style C — Hype/broadcast card */
+.sc-c-bg{position:absolute;inset:0;background:#0A0A0A;}
+.sc-c-accent{position:absolute;top:0;left:0;width:4px;height:100%;background:var(--crimson);}
+.sc-c-glow{position:absolute;top:-20%;left:-20%;width:80%;height:80%;border-radius:50%;background:rgba(192,32,42,0.08);}
+.sc-c-tag{position:absolute;top:8%;left:16px;background:var(--crimson);color:white;font-size:9px;font-weight:800;padding:3px 10px;border-radius:4px;letter-spacing:.08em;}
+.sc-c-num{position:absolute;top:14%;right:14px;font-size:60px;font-weight:800;color:rgba(255,255,255,0.04);line-height:1;font-family:'Bebas Neue',sans-serif;}
+.sc-c-name{position:absolute;top:20%;left:16px;font-size:28px;font-weight:800;color:white;line-height:1.1;font-family:'Bebas Neue',sans-serif;letter-spacing:.04em;}
+.sc-c-pos{position:absolute;top:38%;left:16px;font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:.12em;}
+.sc-c-divider{position:absolute;top:44%;left:16px;right:16px;height:0.5px;background:rgba(255,255,255,0.08);}
+.sc-c-stats{position:absolute;top:47%;left:0;right:0;padding:0 16px;}
+.sc-c-stat-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid rgba(255,255,255,0.05);}
+.sc-c-stat-row:last-child{border-bottom:none;}
+.sc-c-stat-lbl{font-size:10px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:.06em;}
+.sc-c-stat-val{font-size:16px;font-weight:700;color:white;}
+.sc-c-stat-delta{font-size:10px;color:#10B981;margin-left:6px;}
+.sc-c-tourney{position:absolute;bottom:8%;left:16px;right:16px;display:flex;align-items:center;gap:6px;}
+.sc-c-trophy{font-size:14px;}
+.sc-c-tourney-text{font-size:10px;color:rgba(255,255,255,0.35);}
+.sc-c-badge{position:absolute;bottom:8%;right:14px;font-size:9px;font-weight:800;color:rgba(255,255,255,0.2);letter-spacing:.1em;}
+
+/* ─── REEL TYPE PREVIEWS ─────────────────────────────── */
+.rt-wrap{position:absolute;inset:0;}
+
+/* Highlights */
+.rt-highlights{background:linear-gradient(180deg,#0D2240 0%,#1a1a4e 100%);}
+.rt-hl-top{position:absolute;top:0;left:0;right:0;height:62%;background:linear-gradient(135deg,#6B47DC,#C0202A);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.rt-hl-play{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.9);display:flex;align-items:center;justify-content:center;}
+.rt-hl-play-icon{width:0;height:0;border-style:solid;border-width:10px 0 10px 18px;border-color:transparent transparent transparent #0D2240;margin-left:4px;}
+.rt-hl-clips{position:absolute;bottom:37%;left:12px;right:12px;display:flex;gap:5px;}
+.rt-hl-clip{flex:1;height:48px;border-radius:5px;overflow:hidden;position:relative;}
+.rt-hl-clip-bg{position:absolute;inset:0;}
+.rt-hl-clip-dot{position:absolute;bottom:4px;left:4px;width:5px;height:5px;border-radius:50%;background:var(--crimson);}
+.rt-hl-bottom{position:absolute;bottom:0;left:0;right:0;padding:14px 12px 16px;}
+.rt-hl-tag{display:inline-block;background:var(--crimson);color:white;font-size:8px;font-weight:800;padding:2px 8px;border-radius:4px;margin-bottom:6px;letter-spacing:.06em;}
+.rt-hl-title{font-size:16px;font-weight:800;color:white;line-height:1.2;margin-bottom:3px;}
+.rt-hl-meta{font-size:10px;color:rgba(255,255,255,0.5);}
+.rt-hl-hilytr{position:absolute;bottom:10px;right:12px;font-size:8px;font-weight:800;color:rgba(255,255,255,0.35);letter-spacing:.08em;}
+
+/* Blooper */
+.rt-blooper{background:#0A0A0A;}
+.rt-bl-film{position:absolute;top:0;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,#1a1a1a 0,#1a1a1a 14px,#333 14px,#333 18px);}
+.rt-bl-film-b{position:absolute;bottom:0;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,#1a1a1a 0,#1a1a1a 14px,#333 14px,#333 18px);}
+.rt-bl-screen{position:absolute;top:12px;bottom:12px;left:0;right:0;background:linear-gradient(135deg,#1a1a2e,#0f0f0f);display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.rt-bl-text{font-size:26px;font-weight:800;color:white;font-family:'Bebas Neue',sans-serif;letter-spacing:.1em;text-align:center;line-height:1;}
+.rt-bl-text span{color:var(--gold);}
+.rt-bl-sub{font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.15em;margin-top:4px;}
+.rt-bl-clips{position:absolute;bottom:20%;left:12px;right:12px;display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.rt-bl-clip{height:44px;border-radius:5px;overflow:hidden;position:relative;}
+.rt-bl-x{position:absolute;top:4px;right:4px;width:14px;height:14px;border-radius:50%;background:rgba(192,32,42,0.8);display:flex;align-items:center;justify-content:center;font-size:8px;color:white;font-weight:800;}
+.rt-bl-label{position:absolute;bottom:14%;left:12px;font-size:10px;color:rgba(255,255,255,0.35);font-style:italic;}
+
+/* Season Recap */
+.rt-season{background:linear-gradient(160deg,#0D2240 0%,#6B47DC 100%);}
+.rt-sr-timeline{position:absolute;top:10%;left:50%;transform:translateX(-50%);width:2px;height:55%;background:rgba(255,255,255,0.15);}
+.rt-sr-dot{position:absolute;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:var(--crimson);border:2px solid white;}
+.rt-sr-event{position:absolute;left:50%;padding:4px 8px;background:rgba(255,255,255,0.1);border:0.5px solid rgba(255,255,255,0.2);border-radius:6px;font-size:9px;color:white;font-weight:600;white-space:nowrap;}
+.rt-sr-event.left{right:calc(50% + 16px);text-align:right;}
+.rt-sr-event.right{left:calc(50% + 16px);}
+.rt-sr-bottom{position:absolute;bottom:0;left:0;right:0;padding:14px 14px 18px;}
+.rt-sr-year{font-size:42px;font-weight:800;color:rgba(255,255,255,0.08);line-height:1;font-family:'Bebas Neue',sans-serif;text-align:center;}
+.rt-sr-title{position:absolute;bottom:16%;left:0;right:0;text-align:center;font-size:14px;font-weight:800;color:white;letter-spacing:.04em;}
+.rt-sr-sub{position:absolute;bottom:10%;left:0;right:0;text-align:center;font-size:9px;color:rgba(255,255,255,0.4);}
+
+/* Just for Fun */
+.rt-fun{background:linear-gradient(160deg,#FF6B35,#F7931E,#FFD700);}
+.rt-fun-grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;}
+.rt-fun-cell{overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;}
+.rt-fun-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.2);}
+.rt-fun-emoji{font-size:28px;z-index:1;}
+.rt-fun-title{position:absolute;bottom:10%;left:0;right:0;text-align:center;font-size:20px;font-weight:800;color:white;font-family:'Bebas Neue',sans-serif;letter-spacing:.06em;text-shadow:0 2px 8px rgba(0,0,0,0.4);}
+.rt-fun-sub{position:absolute;bottom:5%;left:0;right:0;text-align:center;font-size:9px;color:rgba(255,255,255,0.7);}
+
+/* Recruiting */
+.rt-recruiting{background:#F5F5F0;}
+.rt-rc-header{position:absolute;top:0;left:0;right:0;height:34%;background:linear-gradient(145deg,#0D2240,#163358);}
+.rt-rc-photo{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;border:3px solid white;background:linear-gradient(135deg,#6B47DC,#C0202A);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:white;}
+.rt-rc-name{position:absolute;top:44%;left:0;right:0;text-align:center;font-size:18px;font-weight:800;color:#0D2240;}
+.rt-rc-pos{position:absolute;top:51%;left:0;right:0;text-align:center;font-size:10px;color:#7A7F8C;}
+.rt-rc-stats{position:absolute;top:56%;left:12px;right:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.rt-rc-stat{background:white;border-radius:8px;padding:7px 4px;text-align:center;border:0.5px solid rgba(13,34,64,0.08);}
+.rt-rc-stat-val{font-size:16px;font-weight:800;color:#0D2240;line-height:1;}
+.rt-rc-stat-lbl{font-size:8px;color:#7A7F8C;margin-top:2px;}
+.rt-rc-button{position:absolute;bottom:12%;left:16px;right:16px;background:#0D2240;color:white;border-radius:10px;padding:10px;text-align:center;font-size:12px;font-weight:700;}
+.rt-rc-hilytr{position:absolute;bottom:5%;left:0;right:0;text-align:center;font-size:8px;color:var(--crimson);font-weight:800;letter-spacing:.1em;}
+
+/* ─── GRADIENT DEFS ─────────────────────────────── */
+.tmpl-vibrant{background:linear-gradient(135deg,#6B47DC,#C0202A,#E8993A);}
+.tmpl-dark{background:#0A0A0A;}
+.tmpl-minimal{background:#F5F5F0;}
+.tmpl-electric{background:linear-gradient(135deg,#00D4FF,#0066FF);}
+.tmpl-sunset{background:linear-gradient(135deg,#FF6B35,#FFD700);}
+.tmpl-midnight{background:linear-gradient(135deg,#0F0F0F,#1a1a4e);}
+.tmpl-neon{background:#0F0F0F;}
+.tmpl-rose{background:linear-gradient(135deg,#C9727A,#F4D8D8);}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.preview-phone{animation:fadeIn .4s ease;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP NAV -->
+  <div class="top-nav">
+    <div class="nav-logo">Hi<span>Lytr</span></div>
+    <div class="nav-sep"></div>
+    <div class="nav-screen">Creative Studio</div>
+    <div class="nav-actions">
+      <button class="nav-btn nav-btn-ghost">Preview Reel</button>
+      <button class="nav-btn nav-btn-primary">Apply to Reel →</button>
+    </div>
+  </div>
+
+  <!-- MODE SWITCHER -->
+  <div class="mode-bar">
+    <div class="mode-tab active" onclick="switchMode('cover',this)">Cover Frame</div>
+    <div class="mode-tab" onclick="switchMode('stats',this)">Stats Card</div>
+    <div class="mode-tab" onclick="switchMode('reeltype',this)">Reel Types</div>
+  </div>
+
+  <div class="main">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <div class="panel-tabs" id="panel-tabs">
+        <div class="panel-tab active" onclick="switchTab('templates',this)">Templates</div>
+        <div class="panel-tab" onclick="switchTab('style',this)">Style</div>
+        <div class="panel-tab" onclick="switchTab('text',this)">Text</div>
+        <div class="panel-tab" onclick="switchTab('stickers',this)">Stickers</div>
+      </div>
+
+      <!-- TEMPLATES TAB -->
+      <div class="panel-scroll" id="tab-templates">
+        <div class="psl">Free templates</div>
+        <div class="tmpl-grid">
+          <div><div class="tmpl-th active" onclick="applyTemplate('vibrant')" id="tmpl-vibrant"><div class="tmpl-prev tmpl-vibrant">Vibrant</div></div><div class="tmpl-name">Vibrant</div></div>
+          <div><div class="tmpl-th" onclick="applyTemplate('dark')" id="tmpl-dark"><div class="tmpl-prev tmpl-dark" style="font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:.08em;">DARK PRO</div></div><div class="tmpl-name">Dark Pro</div></div>
+          <div><div class="tmpl-th" onclick="applyTemplate('minimal')" id="tmpl-minimal"><div class="tmpl-prev tmpl-minimal" style="color:#0D2240;font-size:9px;">Clean Minimal</div></div><div class="tmpl-name">Minimal</div></div>
+          <div><div class="tmpl-th" onclick="applyTemplate('electric')" id="tmpl-electric"><div class="tmpl-prev tmpl-electric" style="font-family:'Bebas Neue',sans-serif;font-size:12px;">ELECTRIC</div></div><div class="tmpl-name">Electric</div></div>
+        </div>
+        <div class="psl">Pro templates</div>
+        <div class="tmpl-grid">
+          <div><div class="tmpl-th" onclick="applyTemplate('sunset')" id="tmpl-sunset"><div class="tmpl-prev tmpl-sunset" style="font-family:'Righteous',sans-serif;">Sunset</div></div><div class="pro-badge" style="position:relative;display:inline-block;font-size:8px;background:var(--crimson);color:white;padding:1px 5px;border-radius:3px;margin-bottom:2px;">PRO</div><div class="tmpl-name">Sunset Fire</div></div>
+          <div><div class="tmpl-th" onclick="applyTemplate('midnight')" id="tmpl-midnight"><div class="tmpl-prev tmpl-midnight" style="font-family:'Syne',sans-serif;font-size:9px;">Midnight</div></div><div class="pro-badge" style="position:relative;display:inline-block;font-size:8px;background:var(--crimson);color:white;padding:1px 5px;border-radius:3px;margin-bottom:2px;">PRO</div><div class="tmpl-name">Midnight</div></div>
+          <div><div class="tmpl-th" onclick="applyTemplate('neon')" id="tmpl-neon"><div class="tmpl-prev tmpl-neon" style="font-family:'Space Mono',monospace;font-size:8px;color:#00ffff;">NEON_COURT</div></div><div class="pro-badge" style="position:relative;display:inline-block;font-size:8px;background:var(--crimson);color:white;padding:1px 5px;border-radius:3px;margin-bottom:2px;">PRO</div><div class="tmpl-name">Neon Court</div></div>
+          <div><div class="tmpl-th" onclick="applyTemplate('rose')" id="tmpl-rose"><div class="tmpl-prev tmpl-rose" style="font-family:'Playfair Display',serif;font-size:9px;color:#5C2A2D;">Rose Gold</div></div><div class="pro-badge" style="position:relative;display:inline-block;font-size:8px;background:var(--crimson);color:white;padding:1px 5px;border-radius:3px;margin-bottom:2px;">PRO</div><div class="tmpl-name">Rose Gold</div></div>
+        </div>
+        <div class="psl">Club branded</div>
+        <div style="background:rgba(192,32,42,0.06);border:1px dashed rgba(192,32,42,0.25);border-radius:10px;padding:14px;text-align:center;">
+          <div style="font-size:18px;margin-bottom:5px;">🏐</div>
+          <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px;">14 CFED Templates</div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.4;">Club admin hasn't uploaded branded templates yet.</div>
+        </div>
+      </div>
+
+      <!-- STYLE TAB -->
+      <div class="panel-scroll" id="tab-style" style="display:none;">
+        <div class="psl">Primary color</div>
+        <div class="color-row">
+          <div class="cswatch active" style="background:#C0202A;" onclick="setColor('primary','#C0202A',this)"></div>
+          <div class="cswatch" style="background:#0D2240;" onclick="setColor('primary','#0D2240',this)"></div>
+          <div class="cswatch" style="background:#6B47DC;" onclick="setColor('primary','#6B47DC',this)"></div>
+          <div class="cswatch" style="background:#1E4DB7;" onclick="setColor('primary','#1E4DB7',this)"></div>
+          <div class="cswatch" style="background:#FF6B35;" onclick="setColor('primary','#FF6B35',this)"></div>
+          <div class="cswatch" style="background:#1B5E3B;" onclick="setColor('primary','#1B5E3B',this)"></div>
+          <div class="cswatch" style="background:#4A1C8C;" onclick="setColor('primary','#4A1C8C',this)"></div>
+          <div class="cswatch" style="background:#3A3A3A;" onclick="setColor('primary','#3A3A3A',this)"></div>
+          <div class="cswatch" style="background:#C45A00;" onclick="setColor('primary','#C45A00',this)"></div>
+          <div class="cswatch" style="background:#1A7A3C;" onclick="setColor('primary','#1A7A3C',this)"></div>
+        </div>
+        <div class="psl">Accent color</div>
+        <div class="color-row">
+          <div class="cswatch active" style="background:#FFFFFF;border:1px solid var(--border);" onclick="setColor('accent','#FFFFFF',this)"></div>
+          <div class="cswatch" style="background:#F5A800;" onclick="setColor('accent','#F5A800',this)"></div>
+          <div class="cswatch" style="background:#A8A8A8;" onclick="setColor('accent','#A8A8A8',this)"></div>
+          <div class="cswatch" style="background:#5BA3D9;" onclick="setColor('accent','#5BA3D9',this)"></div>
+          <div class="cswatch" style="background:#E8353F;" onclick="setColor('accent','#E8353F',this)"></div>
+          <div class="cswatch" style="background:#D0D0D0;" onclick="setColor('accent','#D0D0D0',this)"></div>
+          <div class="cswatch" style="background:#E8326A;" onclick="setColor('accent','#E8326A',this)"></div>
+          <div class="cswatch" style="background:#C8E600;" onclick="setColor('accent','#C8E600',this)"></div>
+        </div>
+        <div class="psl">Background gradient</div>
+        <div class="grad-row">
+          <div class="gswatch active" style="background:linear-gradient(135deg,#6B47DC,#C0202A);" onclick="setGradient('linear-gradient(145deg,#6B47DC 0%,#C0202A 60%,#E8993A 100%)',this)"></div>
+          <div class="gswatch" style="background:linear-gradient(135deg,#0D2240,#163358);" onclick="setGradient('linear-gradient(145deg,#0D2240,#163358)',this)"></div>
+          <div class="gswatch" style="background:linear-gradient(135deg,#00D4FF,#0066FF);" onclick="setGradient('linear-gradient(145deg,#00D4FF,#0066FF)',this)"></div>
+          <div class="gswatch" style="background:linear-gradient(135deg,#FF6B35,#FFD700);" onclick="setGradient('linear-gradient(145deg,#FF6B35,#FFD700)',this)"></div>
+          <div class="gswatch" style="background:linear-gradient(135deg,#0F0F0F,#1a1a4e);" onclick="setGradient('linear-gradient(145deg,#0F0F0F,#1a1a4e)',this)"></div>
+          <div class="gswatch" style="background:linear-gradient(135deg,#C9727A,#F4D8D8);" onclick="setGradient('linear-gradient(145deg,#C9727A,#F4D8D8)',this)"></div>
+          <div class="gswatch" style="background:linear-gradient(135deg,#00C47A,#0066FF);" onclick="setGradient('linear-gradient(145deg,#00C47A,#0066FF)',this)"></div>
+          <div class="gswatch" style="background:#F5F5F0;border:1px solid var(--border);" onclick="setGradient('#F5F5F0',this)"></div>
+        </div>
+        <div class="psl">Frame style</div>
+        <div style="display:flex;gap:6px;">
+          <div onclick="setFrame('none',this)" class="font-opt active" style="flex:1;padding:8px;justify-content:center;font-size:11px;">None</div>
+          <div onclick="setFrame('rounded',this)" class="font-opt" style="flex:1;padding:8px;justify-content:center;font-size:11px;">Rounded</div>
+          <div onclick="setFrame('diagonal',this)" class="font-opt" style="flex:1;padding:8px;justify-content:center;font-size:11px;">Diagonal</div>
+        </div>
+      </div>
+
+      <!-- TEXT TAB -->
+      <div class="panel-scroll" id="tab-text" style="display:none;">
+        <div class="psl">Player name</div>
+        <input type="text" class="txt-input" value="Emerson Day" oninput="updateText('name',this.value)" placeholder="Player name">
+        <div class="size-row">
+          <div class="size-lbl">Size</div>
+          <input type="range" class="size-slider" min="16" max="40" value="28" oninput="updateSize('name',this.value)">
+          <div class="size-val" id="name-size-val">28</div>
+        </div>
+        <div class="psl">Team / club</div>
+        <input type="text" class="txt-input" value="14 CFED" oninput="updateText('team',this.value)">
+        <div class="psl">Font family</div>
+        <div id="font-list">
+          <div class="font-opt active" onclick="setFont('DM Serif Display',this)"><div class="font-sample" style="font-family:'DM Serif Display',serif;">Emerson</div><div class="font-meta"><div class="font-nm">DM Serif</div><div class="font-vb">Elegant</div></div></div>
+          <div class="font-opt" onclick="setFont('Bebas Neue',this)"><div class="font-sample" style="font-family:'Bebas Neue',sans-serif;letter-spacing:.04em;">EMERSON</div><div class="font-meta"><div class="font-nm">Bebas Neue</div><div class="font-vb">Athletic</div></div></div>
+          <div class="font-opt" onclick="setFont('Oswald',this)"><div class="font-sample" style="font-family:'Oswald',sans-serif;font-weight:700;">Emerson</div><div class="font-meta"><div class="font-nm">Oswald</div><div class="font-vb">Bold</div></div></div>
+          <div class="font-opt" onclick="setFont('Syne',this)"><div class="font-sample" style="font-family:'Syne',sans-serif;font-weight:800;">Emerson</div><div class="font-meta"><div class="font-nm">Syne</div><div class="font-vb">Modern</div></div></div>
+          <div class="font-opt" onclick="setFont('Playfair Display',this)"><div class="font-sample" style="font-family:'Playfair Display',serif;font-weight:700;">Emerson</div><div class="font-meta"><div class="font-nm">Playfair</div><div class="font-vb">Luxury</div></div></div>
+          <div class="font-opt" onclick="setFont('Righteous',this)"><div class="font-sample" style="font-family:'Righteous',sans-serif;">Emerson</div><div class="font-meta"><div class="font-nm">Righteous</div><div class="font-vb">Retro Sport</div></div></div>
+          <div class="font-opt" onclick="setFont('Space Mono',this)"><div class="font-sample" style="font-family:'Space Mono',monospace;font-size:14px;">Emerson</div><div class="font-meta"><div class="font-nm">Space Mono</div><div class="font-vb">Tech/Neon</div></div></div>
+        </div>
+        <div class="psl">Text color</div>
+        <div class="color-row">
+          <div class="cswatch active" style="background:#FFFFFF;border:1px solid var(--border);" onclick="setTextColor('#FFFFFF',this)"></div>
+          <div class="cswatch" style="background:#0D2240;" onclick="setTextColor('#0D2240',this)"></div>
+          <div class="cswatch" style="background:#FFD700;" onclick="setTextColor('#FFD700',this)"></div>
+          <div class="cswatch" style="background:#00D4FF;" onclick="setTextColor('#00D4FF',this)"></div>
+          <div class="cswatch" style="background:#FF6B35;" onclick="setTextColor('#FF6B35',this)"></div>
+          <div class="cswatch" style="background:#C9727A;" onclick="setTextColor('#C9727A',this)"></div>
+        </div>
+      </div>
+
+      <!-- STICKERS TAB -->
+      <div class="panel-scroll" id="tab-stickers" style="display:none;">
+        <div class="psl">Sport</div>
+        <div class="sticker-grid">
+          <div class="sticker-cell" onclick="addSticker('🏐')">🏐</div><div class="sticker-cell" onclick="addSticker('🔥')">🔥</div>
+          <div class="sticker-cell" onclick="addSticker('⚡')">⚡</div><div class="sticker-cell" onclick="addSticker('🏆')">🏆</div>
+          <div class="sticker-cell" onclick="addSticker('💪')">💪</div><div class="sticker-cell" onclick="addSticker('🎯')">🎯</div>
+          <div class="sticker-cell" onclick="addSticker('🥇')">🥇</div><div class="sticker-cell" onclick="addSticker('⭐')">⭐</div>
+        </div>
+        <div class="psl">Vibes</div>
+        <div class="sticker-grid">
+          <div class="sticker-cell" onclick="addSticker('👑')">👑</div><div class="sticker-cell" onclick="addSticker('💎')">💎</div>
+          <div class="sticker-cell" onclick="addSticker('🫶')">🫶</div><div class="sticker-cell" onclick="addSticker('✨')">✨</div>
+          <div class="sticker-cell" onclick="addSticker('🎶')">🎶</div><div class="sticker-cell" onclick="addSticker('🦋')">🦋</div>
+          <div class="sticker-cell" onclick="addSticker('🌸')">🌸</div><div class="sticker-cell" onclick="addSticker('🤍')">🤍</div>
+        </div>
+        <div class="psl">Active sticker</div>
+        <div id="active-sticker-display" style="text-align:center;padding:14px;background:var(--surface);border-radius:10px;font-size:36px;">🔥</div>
+        <div class="size-row" style="margin-top:8px;">
+          <div class="size-lbl">Size</div>
+          <input type="range" class="size-slider" min="20" max="60" value="36" oninput="setStickerSize(this.value)">
+          <div class="size-val" id="sticker-size-val">36</div>
+        </div>
+      </div>
+
+      <!-- STATS TAB (shown in stats mode) -->
+      <div class="panel-scroll" id="tab-stats" style="display:none;">
+        <div class="psl">Card style</div>
+        <div class="reel-type-grid">
+          <div class="reel-type-card active" onclick="setStatsStyle('dark',this)">
+            <div class="rt-icon">🌑</div>
+            <div class="rt-name">Dark Pro</div>
+            <div class="rt-desc">Bold, broadcast-style overlay</div>
+          </div>
+          <div class="reel-type-card" onclick="setStatsStyle('clean',this)">
+            <div class="rt-icon">📄</div>
+            <div class="rt-name">Clean</div>
+            <div class="rt-desc">Minimal, white card layout</div>
+          </div>
+          <div class="reel-type-card" onclick="setStatsStyle('hype',this)">
+            <div class="rt-icon">⚡</div>
+            <div class="rt-name">Hype</div>
+            <div class="rt-desc">Dark, cinematic broadcast</div>
+          </div>
+        </div>
+        <div class="psl">Stats to show</div>
+        <div class="stat-ctrl-row">
+          <div class="stat-ctrl-lbl">Assists / set</div>
+          <div class="stat-ctrl-val"><input type="text" value="4.2" id="stat-assists"><label class="toggle-sw"><input type="checkbox" checked onchange="toggleStat('assists',this)"><span class="slider"></span></label></div>
+        </div>
+        <div class="stat-ctrl-row">
+          <div class="stat-ctrl-lbl">Set efficiency</div>
+          <div class="stat-ctrl-val"><input type="text" value="94%" id="stat-efficiency"><label class="toggle-sw"><input type="checkbox" checked onchange="toggleStat('efficiency',this)"><span class="slider"></span></label></div>
+        </div>
+        <div class="stat-ctrl-row">
+          <div class="stat-ctrl-lbl">Serve receive</div>
+          <div class="stat-ctrl-val"><input type="text" value="81%" id="stat-serve"><label class="toggle-sw"><input type="checkbox" checked onchange="toggleStat('serve',this)"><span class="slider"></span></label></div>
+        </div>
+        <div class="stat-ctrl-row">
+          <div class="stat-ctrl-lbl">Aces</div>
+          <div class="stat-ctrl-val"><input type="text" value="3" id="stat-aces"><label class="toggle-sw"><input type="checkbox" onchange="toggleStat('aces',this)"><span class="slider"></span></label></div>
+        </div>
+        <div class="stat-ctrl-row">
+          <div class="stat-ctrl-lbl">Kills</div>
+          <div class="stat-ctrl-val"><input type="text" value="12" id="stat-kills"><label class="toggle-sw"><input type="checkbox" onchange="toggleStat('kills',this)"><span class="slider"></span></label></div>
+        </div>
+        <div class="psl">Tournament</div>
+        <input type="text" class="txt-input" value="Presidents' Day Invitational" id="stat-tourney" oninput="updateStatsCard()">
+      </div>
+
+      <!-- REEL TYPE TAB (shown in reel mode) -->
+      <div class="panel-scroll" id="tab-reeltype" style="display:none;">
+        <div class="psl">Choose reel type</div>
+        <div class="reel-type-grid">
+          <div class="reel-type-card active" onclick="setReelType('highlights',this)">
+            <div class="rt-icon">⚡</div>
+            <div class="rt-name">Highlights</div>
+            <div class="rt-desc">Best plays, recruiting-ready</div>
+          </div>
+          <div class="reel-type-card" onclick="setReelType('blooper',this)">
+            <div class="rt-icon">😂</div>
+            <div class="rt-name">Bloopers</div>
+            <div class="rt-desc">Funny moments, team laughs</div>
+          </div>
+          <div class="reel-type-card" onclick="setReelType('season',this)">
+            <div class="rt-icon">📅</div>
+            <div class="rt-name">Season Recap</div>
+            <div class="rt-desc">Year in review timeline</div>
+          </div>
+          <div class="reel-type-card" onclick="setReelType('fun',this)">
+            <div class="rt-icon">🎉</div>
+            <div class="rt-name">Just for Fun</div>
+            <div class="rt-desc">Vibes, team moments</div>
+          </div>
+          <div class="reel-type-card" onclick="setReelType('recruiting',this)">
+            <div class="rt-icon">🎓</div>
+            <div class="rt-name">Recruiting</div>
+            <div class="rt-desc">Player card + stats focus</div>
+          </div>
+          <div class="reel-type-card" onclick="setReelType('tournament',this)">
+            <div class="rt-icon">🏆</div>
+            <div class="rt-name">Tournament Day</div>
+            <div class="rt-desc">Live weekend content</div>
+          </div>
+        </div>
+        <div class="psl" style="margin-top:16px;">Caption suggestions</div>
+        <div id="caption-suggestion" style="background:var(--surface);border-radius:10px;padding:12px;font-size:12px;color:var(--text-soft);line-height:1.6;">
+          ⚡ Match highlights — Emerson Day | Setter #49 | 14 CFED 🏐 Presidents' Day Invitational #volleyball #setter #14u #highlights #hilytr
+        </div>
+        <button onclick="copyCaption()" style="width:100%;margin-top:8px;padding:9px;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;">Copy Caption</button>
+      </div>
+    </div>
+
+    <!-- CENTER CANVAS -->
+    <div class="center">
+      <div class="preview-phone">
+        <div class="preview-screen">
+
+          <!-- COVER FRAME (default) -->
+          <div id="cover-frame">
+            <div class="cover-bg" id="cover-bg" style="background:linear-gradient(145deg,#6B47DC 0%,#C0202A 60%,#E8993A 100%);"></div>
+            <div class="deco-circle" style="width:180px;height:180px;top:-50px;right:-50px;background:rgba(255,255,255,0.07);"></div>
+            <div class="deco-circle" style="width:100px;height:100px;bottom:60px;left:-30px;background:rgba(255,255,255,0.05);"></div>
+            <div class="cover-photo-circle" style="width:90px;height:90px;top:18%;left:14px;">
+              <div style="width:100%;height:100%;background:linear-gradient(135deg,rgba(255,255,255,0.2),rgba(255,255,255,0.05));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:white;font-family:'DM Serif Display',serif;">ED</div>
+            </div>
+            <div class="cover-pos-badge" id="cover-pos" style="top:18%;right:14px;font-size:11px;">SETTER</div>
+            <div class="cover-num-badge" style="top:calc(18% + 44px);right:14px;font-size:10px;padding:4px 10px;"># 49</div>
+            <div class="cover-ht-badge" style="top:calc(18% + 76px);right:14px;font-size:10px;padding:4px 10px;">6'0"</div>
+            <div class="cover-name" id="cover-name" style="bottom:30%;left:14px;right:14px;font-size:28px;font-family:'DM Serif Display',serif;">Emerson Day</div>
+            <div class="cover-team" id="cover-team" style="bottom:22%;left:14px;font-size:13px;font-family:'DM Sans',sans-serif;">14 CFED</div>
+            <div class="cover-tourney" style="bottom:14%;left:14px;font-size:10px;font-family:'DM Sans',sans-serif;">
+              <span>🏆</span><span id="cover-tourney-text" style="color:rgba(255,255,255,0.75);">SPVB Presidents' Day</span>
+            </div>
+            <div id="cover-sticker" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:36px;display:none;pointer-events:none;">🔥</div>
+            <div class="cover-hilytr">Hi<span>Lytr</span></div>
+          </div>
+
+          <!-- STATS OVERLAY -->
+          <div id="stats-overlay">
+            <!-- Style A: Dark -->
+            <div id="stats-dark" class="sc-wrap" style="display:flex;">
+              <div class="sc-a-bg"></div>
+              <div class="sc-a-top"></div>
+              <div class="sc-a-photo">ED</div>
+              <div class="sc-a-name" id="sc-a-name" style="font-family:'DM Serif Display',serif;">Emerson Day</div>
+              <div class="sc-a-pos">SETTER · #49 · 14 CFED</div>
+              <div class="sc-a-grid">
+                <div class="sc-a-stat"><div class="sc-a-stat-val" id="sca-v1">4.2</div><div class="sc-a-stat-lbl">Ast/Set</div></div>
+                <div class="sc-a-stat"><div class="sc-a-stat-val" id="sca-v2">94%</div><div class="sc-a-stat-lbl">Set Eff.</div></div>
+                <div class="sc-a-stat"><div class="sc-a-stat-val" id="sca-v3">81%</div><div class="sc-a-stat-lbl">Srv Rcv</div></div>
+              </div>
+              <div class="sc-a-footer">Hi<span style="color:var(--crimson);">Lytr</span> · SPVB Presidents' Day</div>
+            </div>
+            <!-- Style B: Clean -->
+            <div id="stats-clean" class="sc-wrap" style="display:none;">
+              <div class="sc-b-bg"></div>
+              <div class="sc-b-header"></div>
+              <div class="sc-b-photo">ED</div>
+              <div class="sc-b-name-wrap">
+                <div class="sc-b-name" id="sc-b-name" style="font-family:'DM Serif Display',serif;">Emerson Day</div>
+                <div class="sc-b-sub">Setter · #49 · 6'0" · 14 CFED · Class of 2028</div>
+              </div>
+              <div class="sc-b-divider"></div>
+              <div class="sc-b-stats">
+                <div class="sc-b-stat-row"><span class="sc-b-stat-lbl">Assists / set</span><div class="sc-b-bar"><div class="sc-b-bar-fill" id="scb-bar1" style="width:84%"></div></div><span class="sc-b-stat-val" id="scb-v1">4.2</span></div>
+                <div class="sc-b-stat-row"><span class="sc-b-stat-lbl">Set efficiency</span><div class="sc-b-bar"><div class="sc-b-bar-fill" id="scb-bar2" style="width:94%"></div></div><span class="sc-b-stat-val" id="scb-v2">94%</span></div>
+                <div class="sc-b-stat-row"><span class="sc-b-stat-lbl">Serve receive</span><div class="sc-b-bar"><div class="sc-b-bar-fill" id="scb-bar3" style="width:81%"></div></div><span class="sc-b-stat-val" id="scb-v3">81%</span></div>
+                <div class="sc-b-stat-row"><span class="sc-b-stat-lbl">Tournament</span><div style="flex:1"></div><span class="sc-b-stat-val" style="font-size:10px;color:var(--muted);" id="scb-tourney">Presidents' Day</span></div>
+              </div>
+              <div class="sc-b-footer">HiLytr</div>
+            </div>
+            <!-- Style C: Hype -->
+            <div id="stats-hype" class="sc-wrap" style="display:none;">
+              <div class="sc-c-bg"></div>
+              <div class="sc-c-accent"></div>
+              <div class="sc-c-glow"></div>
+              <div class="sc-c-tag">MATCH STATS</div>
+              <div class="sc-c-num">49</div>
+              <div class="sc-c-name" id="sc-c-name">EMERSON<br>DAY</div>
+              <div class="sc-c-pos">SETTER · 14 CFED · CLASS OF 2028</div>
+              <div class="sc-c-divider"></div>
+              <div class="sc-c-stats">
+                <div class="sc-c-stat-row"><span class="sc-c-stat-lbl">Assists / set</span><span><span class="sc-c-stat-val" id="scc-v1">4.2</span><span class="sc-c-stat-delta">▲ +0.4</span></span></div>
+                <div class="sc-c-stat-row"><span class="sc-c-stat-lbl">Set efficiency</span><span><span class="sc-c-stat-val" id="scc-v2">94%</span><span class="sc-c-stat-delta">▲ +3%</span></span></div>
+                <div class="sc-c-stat-row"><span class="sc-c-stat-lbl">Serve receive</span><span><span class="sc-c-stat-val" id="scc-v3">81%</span></span></div>
+              </div>
+              <div class="sc-c-tourney"><span class="sc-c-trophy">🏆</span><span class="sc-c-tourney-text" id="scc-tourney">SPVB Presidents' Day Invitational</span></div>
+              <div class="sc-c-badge">HiLytr</div>
+            </div>
+          </div>
+
+          <!-- REEL TYPE OVERLAY -->
+          <div id="reel-overlay">
+            <!-- Highlights -->
+            <div id="rt-highlights" class="rt-wrap rt-highlights" style="display:flex;">
+              <div class="rt-hl-top">
+                <div class="rt-hl-play"><div class="rt-hl-play-icon"></div></div>
+              </div>
+              <div class="rt-hl-clips">
+                <div class="rt-hl-clip"><div class="rt-hl-clip-bg" style="background:linear-gradient(135deg,#6B47DC,#C0202A);"></div><div class="rt-hl-clip-dot"></div></div>
+                <div class="rt-hl-clip"><div class="rt-hl-clip-bg" style="background:linear-gradient(135deg,#0D2240,#3B82F6);"></div><div class="rt-hl-clip-dot"></div></div>
+                <div class="rt-hl-clip"><div class="rt-hl-clip-bg" style="background:linear-gradient(135deg,#C0202A,#F59E0B);"></div><div class="rt-hl-clip-dot"></div></div>
+                <div class="rt-hl-clip"><div class="rt-hl-clip-bg" style="background:linear-gradient(135deg,#1B5E3B,#00D4FF);"></div></div>
+              </div>
+              <div class="rt-hl-bottom">
+                <div class="rt-hl-tag">⚡ HIGHLIGHTS</div>
+                <div class="rt-hl-title" style="font-family:'DM Serif Display',serif;">Emerson Day<br>Best Plays</div>
+                <div class="rt-hl-meta">14 CFED · 8 clips · 0:42 · Feb 18, 2026</div>
+              </div>
+              <div class="rt-hl-hilytr">Hi<span style="color:var(--crimson);">Lytr</span></div>
+            </div>
+            <!-- Bloopers -->
+            <div id="rt-blooper" class="rt-wrap rt-blooper" style="display:none;">
+              <div class="rt-bl-film"></div>
+              <div class="rt-bl-film-b"></div>
+              <div class="rt-bl-screen">
+                <div class="rt-bl-text">OOPS.<br><span>WE GOT</span><br>YOU.</div>
+                <div class="rt-bl-sub">Blooper Reel · 14 CFED</div>
+              </div>
+              <div class="rt-bl-clips">
+                <div class="rt-bl-clip" style="background:linear-gradient(135deg,#1a1a2e,#2a1a3e);"><div class="rt-bl-x">✕</div></div>
+                <div class="rt-bl-clip" style="background:linear-gradient(135deg,#1a2a1a,#0f1a0f);"><div class="rt-bl-x">✕</div></div>
+              </div>
+              <div class="rt-bl-label">Emerson Day · Season 2026</div>
+            </div>
+            <!-- Season Recap -->
+            <div id="rt-season" class="rt-wrap rt-season" style="display:none;">
+              <div class="rt-sr-timeline"></div>
+              <div class="rt-sr-dot" style="top:12%"></div>
+              <div class="rt-sr-event right" style="top:10%">Sept — Tryouts</div>
+              <div class="rt-sr-dot" style="top:24%"></div>
+              <div class="rt-sr-event left" style="top:22%">Nov — First tournament</div>
+              <div class="rt-sr-dot" style="top:36%"></div>
+              <div class="rt-sr-event right" style="top:34%">Jan — All-tourney</div>
+              <div class="rt-sr-dot" style="top:48%"></div>
+              <div class="rt-sr-event left" style="top:46%">Feb — Presidents' Day</div>
+              <div class="rt-sr-dot" style="top:58%;background:var(--gold);width:14px;height:14px;margin-left:-2px;"></div>
+              <div class="rt-sr-event right" style="top:56%;font-weight:800;color:var(--gold);">Nationals 🏆</div>
+              <div class="rt-sr-bottom">
+                <div class="rt-sr-year">2026</div>
+              </div>
+              <div class="rt-sr-title">Season Recap</div>
+              <div class="rt-sr-sub">Emerson Day · 14 CFED · 18 tournaments</div>
+            </div>
+            <!-- Just for Fun -->
+            <div id="rt-fun" class="rt-wrap rt-fun" style="display:none;">
+              <div class="rt-fun-grid">
+                <div class="rt-fun-cell" style="background:linear-gradient(135deg,#FF6B35,#F7931E);"><div class="rt-fun-overlay"></div><div class="rt-fun-emoji">🏐</div></div>
+                <div class="rt-fun-cell" style="background:linear-gradient(135deg,#6B47DC,#C0202A);"><div class="rt-fun-overlay"></div><div class="rt-fun-emoji">🔥</div></div>
+                <div class="rt-fun-cell" style="background:linear-gradient(135deg,#0D2240,#3B82F6);"><div class="rt-fun-overlay"></div><div class="rt-fun-emoji">⚡</div></div>
+                <div class="rt-fun-cell" style="background:linear-gradient(135deg,#1B5E3B,#00C47A);"><div class="rt-fun-overlay"></div><div class="rt-fun-emoji">👑</div></div>
+              </div>
+              <div class="rt-fun-title">JUST FOR FUN</div>
+              <div class="rt-fun-sub">Emerson Day · 14 CFED · 2026</div>
+            </div>
+            <!-- Recruiting -->
+            <div id="rt-recruiting" class="rt-wrap rt-recruiting" style="display:none;">
+              <div class="rt-rc-header"></div>
+              <div class="rt-rc-photo">ED</div>
+              <div class="rt-rc-name" style="font-family:'DM Serif Display',serif;">Emerson Day</div>
+              <div class="rt-rc-pos">Setter · #49 · 6'0" · Class of 2028 · So. Cal</div>
+              <div class="rt-rc-stats">
+                <div class="rt-rc-stat"><div class="rt-rc-stat-val">4.2</div><div class="rt-rc-stat-lbl">Ast/Set</div></div>
+                <div class="rt-rc-stat"><div class="rt-rc-stat-val">94%</div><div class="rt-rc-stat-lbl">Set Eff.</div></div>
+                <div class="rt-rc-stat"><div class="rt-rc-stat-val">18</div><div class="rt-rc-stat-lbl">Tourneys</div></div>
+              </div>
+              <div class="rt-rc-button">View Full Player Card →</div>
+              <div class="rt-rc-hilytr">HiLytr · Recruiting Profile</div>
+            </div>
+            <!-- Tournament Day -->
+            <div id="rt-tournament" class="rt-wrap" style="display:none;background:linear-gradient(160deg,#0D2240,#C0202A);">
+              <div style="position:absolute;top:8%;left:0;right:0;text-align:center;">
+                <div style="font-size:10px;font-weight:800;color:rgba(255,255,255,0.5);letter-spacing:.15em;text-transform:uppercase;">Tournament Day</div>
+                <div style="font-size:28px;font-weight:800;color:white;font-family:'Bebas Neue',sans-serif;letter-spacing:.06em;margin-top:4px;">PRESIDENTS'<br>DAY INVITE</div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:4px;">Feb 18–19, 2026 · Anaheim, CA</div>
+              </div>
+              <div style="position:absolute;top:36%;left:12px;right:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div style="background:rgba(255,255,255,0.08);border:0.5px solid rgba(255,255,255,0.15);border-radius:10px;padding:12px;text-align:center;">
+                  <div style="font-size:28px;font-weight:800;color:white;line-height:1;">6</div>
+                  <div style="font-size:9px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;">Matches played</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.08);border:0.5px solid rgba(255,255,255,0.15);border-radius:10px;padding:12px;text-align:center;">
+                  <div style="font-size:28px;font-weight:800;color:white;line-height:1;">8</div>
+                  <div style="font-size:9px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;">Highlights found</div>
+                </div>
+              </div>
+              <div style="position:absolute;bottom:20%;left:12px;right:12px;">
+                <div style="background:var(--crimson);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
+                  <div style="font-size:22px;">🏆</div>
+                  <div><div style="font-size:11px;font-weight:800;color:white;">Your reel is ready</div><div style="font-size:9px;color:rgba(255,255,255,0.65);margin-top:1px;">Emerson Day · 14 CFED</div></div>
+                </div>
+              </div>
+              <div style="position:absolute;bottom:10%;left:0;right:0;text-align:center;font-size:9px;font-weight:800;color:rgba(255,255,255,0.3);letter-spacing:.1em;">Hi<span style="color:rgba(192,32,42,0.7);">Lytr</span></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Zoom controls -->
+      <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoom(-10)">−</button>
+        <div class="zoom-val" id="zoom-val">100%</div>
+        <button class="zoom-btn" onclick="zoom(+10)">+</button>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="rp-header" id="rp-title">Layers</div>
+      <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);" id="layers-section">
+        <div class="layer-row active"><div class="layer-icon" style="background:rgba(107,71,220,0.12);">🖼</div><div class="layer-name">Background</div><div class="layer-vis">👁</div></div>
+        <div class="layer-row"><div class="layer-icon" style="background:rgba(192,32,42,0.1);">👤</div><div class="layer-name">Photo</div><div class="layer-vis">👁</div></div>
+        <div class="layer-row"><div class="layer-icon" style="background:rgba(13,34,64,0.07);">T</div><div class="layer-name">Player name</div><div class="layer-vis">👁</div></div>
+        <div class="layer-row"><div class="layer-icon" style="background:rgba(13,34,64,0.07);">T</div><div class="layer-name">Team</div><div class="layer-vis">👁</div></div>
+        <div class="layer-row"><div class="layer-icon" style="background:rgba(245,158,11,0.12);">🏷</div><div class="layer-name">Position badge</div><div class="layer-vis">👁</div></div>
+        <div class="layer-row"><div class="layer-icon" style="background:rgba(16,185,129,0.1);">⭐</div><div class="layer-name">Sticker</div><div class="layer-vis">👁</div></div>
+        <div class="layer-row"><div class="layer-icon" style="background:rgba(192,32,42,0.08);">🏆</div><div class="layer-name">Tournament</div><div class="layer-vis">👁</div></div>
+      </div>
+      <div class="rp-header">Properties</div>
+      <div class="rp-scroll">
+        <div class="prop-row"><div class="prop-lbl">Mode</div><div class="prop-val" id="prop-mode">Cover Frame</div></div>
+        <div class="prop-row"><div class="prop-lbl">Template</div><div class="prop-val" id="prop-template">Vibrant</div></div>
+        <div class="prop-row"><div class="prop-lbl">Font</div><div class="prop-val" id="prop-font">DM Serif</div></div>
+        <div class="prop-row"><div class="prop-lbl">Format</div><div class="prop-val">9:16</div></div>
+        <div class="prop-row"><div class="prop-lbl">Player</div><div class="prop-val">Emerson Day</div></div>
+        <div class="prop-row"><div class="prop-lbl">Clips</div><div class="prop-val">8 selected</div></div>
+        <div style="margin-top:14px;">
+          <div class="psl" style="margin-top:0;">Quick actions</div>
+          <button style="width:100%;padding:8px;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;margin-bottom:6px;">↺ Reset to default</button>
+          <button style="width:100%;padding:8px;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;">💾 Save as preset</button>
+        </div>
+        <div style="margin-top:14px;padding:12px;background:rgba(192,32,42,0.05);border:0.5px solid rgba(192,32,42,0.15);border-radius:10px;">
+          <div style="font-size:11px;font-weight:700;color:var(--crimson);margin-bottom:3px;">Pro tip</div>
+          <div style="font-size:11px;color:var(--text-soft);line-height:1.5;">Switch modes above to preview the Stats Card and Reel Type designs alongside your cover frame.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM BAR -->
+  <div class="bottom-bar">
+    <div class="bc"><div class="status-dot"></div><span>Auto-saved</span></div>
+    <div class="bc">Mode: <span id="bottom-mode">Cover Frame</span></div>
+    <div class="bc">Font: <span id="bottom-font">DM Serif Display</span></div>
+    <div style="margin-left:auto;font-size:12px;color:var(--muted);">Emerson Day · #49 · 14 CFED · 8 clips</div>
+  </div>
+
+</div>
+
+<script>
+const gradients = {
+  'vibrant':'linear-gradient(145deg,#6B47DC 0%,#C0202A 60%,#E8993A 100%)',
+  'dark':'linear-gradient(145deg,#0D2240,#163358)',
+  'minimal':'#F5F5F0',
+  'electric':'linear-gradient(145deg,#00D4FF,#0066FF)',
+  'sunset':'linear-gradient(145deg,#FF6B35,#FFD700)',
+  'midnight':'linear-gradient(145deg,#0F0F0F,#1a1a4e)',
+  'neon':'#0F0F0F',
+  'rose':'linear-gradient(145deg,#C9727A,#F4D8D8)',
+};
+const templateCfg = {
+  vibrant:{gradient:'vibrant',font:'DM Serif Display',textColor:'#FFFFFF',name:'Vibrant'},
+  dark:{gradient:'dark',font:'Oswald',textColor:'#FFFFFF',name:'Dark Pro'},
+  minimal:{gradient:'minimal',font:'Playfair Display',textColor:'#0D2240',name:'Clean Minimal'},
+  electric:{gradient:'electric',font:'Bebas Neue',textColor:'#FFFFFF',name:'Electric'},
+  sunset:{gradient:'sunset',font:'Righteous',textColor:'#FFFFFF',name:'Sunset Fire'},
+  midnight:{gradient:'midnight',font:'Syne',textColor:'#FFFFFF',name:'Midnight'},
+  neon:{gradient:'neon',font:'Space Mono',textColor:'#00FFFF',name:'Neon Court'},
+  rose:{gradient:'rose',font:'Playfair Display',textColor:'#5C2A2D',name:'Rose Gold'},
+};
+const captions = {
+  highlights:"⚡ Match highlights — Emerson Day | Setter #49 | 14 CFED 🏐 Presidents' Day Invitational #volleyball #setter #14u #highlights #hilytr",
+  blooper:"😂 We can't win them all 💀 Blooper reel szn has arrived #volleyball #bloopers #14u #cfed #hilytr",
+  season:"📅 Year in review — what a season 🏐✨ 14 CFED 2025–26 | 18 tournaments | 1 unforgettable year #volleyball #seasonrecap #hilytr",
+  fun:"🎉 Just vibes, no pressure 🏐🔥 14 CFED girls being girls #volleyball #justforfun #teamvibes #hilytr",
+  recruiting:"🎓 Class of 2028 · Setter · 6'0\" · 14 CFED | Emerson Day recruiting reel #volleyball #recruiting #setter #classof2028 #hilytr",
+  tournament:"🏆 Tournament weekend locked in — Presidents' Day Invitational · Anaheim · Feb 18 #volleyball #tournament #presidentsday #hilytr",
+};
+let currentMode = 'cover';
+let zoomLevel = 100;
+
+function switchMode(mode, el) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('cover-frame').style.display = mode === 'cover' ? 'block' : 'none';
+  document.getElementById('stats-overlay').style.display = mode === 'stats' ? 'flex' : 'none';
+  document.getElementById('reel-overlay').style.display = mode === 'reeltype' ? 'flex' : 'none';
+  const panelTabs = document.getElementById('panel-tabs');
+  ['tab-templates','tab-style','tab-text','tab-stickers','tab-stats','tab-reeltype'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.display = 'none';
+  });
+  if(mode === 'cover') {
+    panelTabs.style.display = 'flex';
+    document.getElementById('tab-templates').style.display = 'block';
+    document.querySelectorAll('.panel-tab').forEach((t,i) => t.classList.toggle('active', i===0));
+    document.getElementById('rp-title').textContent = 'Layers';
+    document.getElementById('layers-section').style.display = 'block';
+  } else if(mode === 'stats') {
+    panelTabs.style.display = 'none';
+    document.getElementById('tab-stats').style.display = 'block';
+    document.getElementById('rp-title').textContent = 'Stats Properties';
+    document.getElementById('layers-section').style.display = 'none';
+  } else if(mode === 'reeltype') {
+    panelTabs.style.display = 'none';
+    document.getElementById('tab-reeltype').style.display = 'block';
+    document.getElementById('rp-title').textContent = 'Reel Properties';
+    document.getElementById('layers-section').style.display = 'none';
+  }
+  document.getElementById('prop-mode').textContent = mode === 'cover' ? 'Cover Frame' : mode === 'stats' ? 'Stats Card' : 'Reel Type';
+  document.getElementById('bottom-mode').textContent = mode === 'cover' ? 'Cover Frame' : mode === 'stats' ? 'Stats Card' : 'Reel Type';
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['tab-templates','tab-style','tab-text','tab-stickers'].forEach(id => {
+    document.getElementById(id).style.display = id === 'tab-'+name ? 'block' : 'none';
+  });
+}
+
+function applyTemplate(name) {
+  const cfg = templateCfg[name];
+  if(!cfg) return;
+  document.getElementById('cover-bg').style.background = gradients[cfg.gradient];
+  applyFontToPreview(cfg.font);
+  applyTextColorToPreview(cfg.textColor);
+  document.getElementById('prop-template').textContent = cfg.name;
+  document.querySelectorAll('[id^="tmpl-"]').forEach(t => t.classList.remove('active'));
+  const el = document.getElementById('tmpl-'+name);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.gswatch').forEach(s => s.classList.remove('active'));
+}
+
+function applyFontToPreview(fontName) {
+  const name = document.getElementById('cover-name');
+  if(name) name.style.fontFamily = `'${fontName}', serif`;
+  document.getElementById('prop-font').textContent = fontName.replace(' Display','').replace(' Neue','');
+  document.getElementById('bottom-font').textContent = fontName;
+}
+
+function applyTextColorToPreview(color) {
+  const name = document.getElementById('cover-name');
+  const team = document.getElementById('cover-team');
+  if(name) name.style.color = color;
+  if(team) team.style.color = color === '#FFFFFF' ? 'rgba(255,255,255,0.8)' : color;
+}
+
+function setFont(fontName, el) {
+  document.querySelectorAll('#font-list .font-opt').forEach(f => f.classList.remove('active'));
+  el.classList.add('active');
+  applyFontToPreview(fontName);
+}
+
+function setColor(type, color, el) {
+  el.parentElement.querySelectorAll('.cswatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  if(type === 'primary') document.getElementById('cover-bg').style.background = color;
+}
+
+function setGradient(grad, el) {
+  document.querySelectorAll('.gswatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('cover-bg').style.background = grad;
+}
+
+function setFrame(name, el) {
+  document.querySelectorAll('.panel-scroll .font-opt').forEach(f => f.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setTextColor(color, el) {
+  el.parentElement.querySelectorAll('.cswatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  applyTextColorToPreview(color);
+}
+
+function updateText(field, val) {
+  if(field === 'name') { const el = document.getElementById('cover-name'); if(el) el.textContent = val; }
+  if(field === 'team') { const el = document.getElementById('cover-team'); if(el) el.textContent = val; }
+}
+
+function updateSize(field, val) {
+  if(field === 'name') {
+    document.getElementById('name-size-val').textContent = val;
+    const el = document.getElementById('cover-name');
+    if(el) el.style.fontSize = val + 'px';
+  }
+}
+
+function addSticker(emoji) {
+  document.getElementById('active-sticker-display').textContent = emoji;
+  const el = document.getElementById('cover-sticker');
+  el.textContent = emoji; el.style.display = 'block';
+}
+
+function setStickerSize(val) {
+  document.getElementById('sticker-size-val').textContent = val;
+  document.getElementById('cover-sticker').style.fontSize = val + 'px';
+}
+
+function setStatsStyle(style, el) {
+  document.querySelectorAll('#tab-stats .reel-type-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('stats-dark').style.display = style === 'dark' ? 'flex' : 'none';
+  document.getElementById('stats-clean').style.display = style === 'clean' ? 'flex' : 'none';
+  document.getElementById('stats-hype').style.display = style === 'hype' ? 'flex' : 'none';
+}
+
+function toggleStat(stat, checkbox) { updateStatsCard(); }
+
+function updateStatsCard() {
+  const a = document.getElementById('stat-assists').value;
+  const e = document.getElementById('stat-efficiency').value;
+  const s = document.getElementById('stat-serve').value;
+  const t = document.getElementById('stat-tourney').value;
+  ['sca-v1','scb-v1','scc-v1'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = a; });
+  ['sca-v2','scb-v2','scc-v2'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = e; });
+  ['sca-v3','scb-v3','scc-v3'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = s; });
+  const scbT = document.getElementById('scb-tourney'); if(scbT) scbT.textContent = t.length > 18 ? t.substring(0,18)+'...' : t;
+  const sccT = document.getElementById('scc-tourney'); if(sccT) sccT.textContent = t;
+}
+
+function setReelType(type, el) {
+  document.querySelectorAll('#tab-reeltype .reel-type-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  ['rt-highlights','rt-blooper','rt-season','rt-fun','rt-recruiting','rt-tournament'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.display = id === 'rt-'+type ? (id === 'rt-tournament' ? 'block' : 'flex') : 'none';
+  });
+  document.getElementById('caption-suggestion').textContent = captions[type] || captions['highlights'];
+}
+
+function copyCaption() {
+  const text = document.getElementById('caption-suggestion').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Caption', 2000);
+  });
+}
+
+function zoom(delta) {
+  zoomLevel = Math.max(60, Math.min(150, zoomLevel + delta));
+  document.getElementById('zoom-val').textContent = zoomLevel + '%';
+  document.querySelector('.preview-phone').style.transform = `scale(${zoomLevel/100})`;
+}
+
+document.querySelectorAll('#stat-assists, #stat-efficiency, #stat-serve, #stat-tourney').forEach(input => {
+  input.addEventListener('input', updateStatsCard);
+});
+</script>
+</body>
+</html>
